@@ -12,8 +12,8 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
  * Registra las ondas sonoras generadas por las acciones del jugador.
- * SPRINT 1 FIX: clearAll() para purga en ServerStoppedEvent.
- * SPRINT 4 FIX (C1): Retornar el ping más reciente del entorno.
+ * Usa serverLevel().getGameTime() como reloj global único para evitar desincronización
+ * entre jugadores y con MacroDirectorManager.
  */
 public class AudioFootprintTracker {
 
@@ -43,7 +43,7 @@ public class AudioFootprintTracker {
             int tickCreated
     ) {
         public boolean isExpired(int currentTick) {
-            return (currentTick - tickCreated) > 60; // El eco se disipa tras 3 segundos (60 ticks)
+            return currentTick < tickCreated || (currentTick - tickCreated) > 60; // El eco se disipa tras 3s (60 ticks)
         }
     }
 
@@ -53,12 +53,18 @@ public class AudioFootprintTracker {
         ACTIVE_PINGS.clear();
     }
 
+    public static void clearPlayer(UUID playerUUID) {
+        if (playerUUID == null) return;
+        ACTIVE_PINGS.removeIf(ping -> playerUUID.equals(ping.playerUUID()));
+    }
+
     public static void emitPing(ServerPlayer player, NoiseCategory category) {
         if (player == null || category == NoiseCategory.SNEAK || category.getHearingRadius() <= 0.0) {
             return;
         }
 
-        int currentTick = player.tickCount;
+        ServerLevel level = player.serverLevel();
+        int currentTick = (int) (level.getGameTime() & 0x7FFFFFFF);
         AcousticPing ping = new AcousticPing(
                 player.getUUID(),
                 player.position(),
@@ -69,7 +75,6 @@ public class AudioFootprintTracker {
         ACTIVE_PINGS.add(ping);
 
         if (category == NoiseCategory.MINING || category == NoiseCategory.SPELL_CAST) {
-            ServerLevel level = player.serverLevel();
             level.sendParticles(ParticleTypes.SCULK_SOUL, player.getX(), player.getY() + 0.1, player.getZ(), 1, 0.1, 0.1, 0.1, 0.01);
         }
     }
@@ -83,11 +88,24 @@ public class AudioFootprintTracker {
         }
     }
 
-    // C1 FIX: Devuelve el ping MÁS RECIENTE dentro del radio audible del oyente
+    // Devuelve el ping MÁS RECIENTE dentro del radio audible del oyente
     public static AcousticPing findHeardPing(Vec3 listenerPos, double listenerHearingRange) {
+        return findHeardPingInternal(null, listenerPos, listenerHearingRange);
+    }
+
+    // Filtra por UUID para que en multijugador el Director de un jugador no reaccione al ruido de otro
+    public static AcousticPing findHeardPingForPlayer(UUID targetPlayerUUID, Vec3 listenerPos, double listenerHearingRange) {
+        return findHeardPingInternal(targetPlayerUUID, listenerPos, listenerHearingRange);
+    }
+
+    private static AcousticPing findHeardPingInternal(UUID targetPlayerUUID, Vec3 listenerPos, double listenerHearingRange) {
         AcousticPing bestPing = null;
 
         for (AcousticPing ping : ACTIVE_PINGS) {
+            if (targetPlayerUUID != null && !targetPlayerUUID.equals(ping.playerUUID())) {
+                continue;
+            }
+
             double distSq = ping.position().distanceToSqr(listenerPos);
             double effectiveRange = Math.min(ping.category().getHearingRadius(), listenerHearingRange);
 

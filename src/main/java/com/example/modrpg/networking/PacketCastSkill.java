@@ -1,6 +1,7 @@
 package com.example.modrpg.networking;
 
 import com.example.modrpg.ai.director.AudioFootprintTracker;
+import com.example.modrpg.skills.PlayerSkills;
 import com.example.modrpg.skills.PlayerSkillsProvider;
 import com.example.modrpg.skills.SkillEconomy;
 import com.example.modrpg.skills.data.SkillNode;
@@ -33,7 +34,7 @@ public class PacketCastSkill {
         ctx.get().enqueueWork(() -> {
             ServerPlayer player = ctx.get().getSender();
 
-            // SPRINT 1 FIX: Impedir que jugadores muertos o en modo espectador ejecuten habilidades
+            // Impedir que jugadores muertos o en modo espectador ejecuten habilidades
             if (player == null || !player.isAlive() || player.isSpectator() || msg.skillId == null) return;
 
             player.getCapability(PlayerSkillsProvider.PLAYER_SKILLS).ifPresent(skills -> {
@@ -41,6 +42,11 @@ public class PacketCastSkill {
 
                 if (node == null) {
                     player.displayClientMessage(Component.literal("§c[RPG] Habilidad no registrada: §e" + msg.skillId), true);
+                    return;
+                }
+
+                if (!PlayerSkills.isCastableActive(node)) {
+                    player.displayClientMessage(Component.literal("§c[RPG] Esta habilidad no se puede lanzar directamente."), true);
                     return;
                 }
 
@@ -55,14 +61,14 @@ public class PacketCastSkill {
                     return;
                 }
 
+                float manaBefore = skills.getCurrentMana();
+
                 // Validación y consumo de maná
                 if (node.getManaCost() > 0.0f) {
                     if (!skills.consumeMana(node.getManaCost())) {
                         player.displayClientMessage(Component.literal("§9§l⚡ ¡Maná insuficiente! §7(Necesitas: §b" + (int) node.getManaCost() + "§7)"), true);
                         return;
                     }
-                    // Sincronización instantánea de maná
-                    ModMessages.sendToPlayer(new PacketSyncMana(skills.getCurrentMana(), skills.getMaxMana()), player);
                 }
 
                 if (node.getDefaultCooldownTicks() > 0) {
@@ -72,10 +78,27 @@ public class PacketCastSkill {
                 // Ejecución física del nodo
                 node.onExecuteActive(player, skills);
 
-                // =========================================================================
-                // Emisión de Huella Acústica Arcana (24 metros)
-                // =========================================================================
-                AudioFootprintTracker.emitPing(player, AudioFootprintTracker.NoiseCategory.SPELL_CAST);
+                // Comprobar si realmente se ejecutó (evita ping/práctica en fallos o ranuras vacías)
+                boolean didExecute;
+                if (node.getId().equals(SkillRegistry.NODE_EARTH_TUNE)) {
+                    didExecute = skills.getCooldown(node.getId()) > 40;
+                } else if (node.getManaCost() > 0.0f) {
+                    didExecute = skills.getCurrentMana() < (manaBefore - 0.01f);
+                } else if (node.getDefaultCooldownTicks() == 0) {
+                    didExecute = skills.getCooldown(node.getId()) > 0;
+                } else {
+                    didExecute = true;
+                }
+
+                if (didExecute) {
+                    if (SkillRegistry.BRANCH_MAGIC.equals(node.getBranchId())) {
+                        skills.addPractice(SkillRegistry.COUNTER_MAGIC_CASTS, 1);
+                        SkillEconomy.checkMilestones(player, skills);
+                        AudioFootprintTracker.emitPing(player, AudioFootprintTracker.NoiseCategory.SPELL_CAST);
+                    } else {
+                        AudioFootprintTracker.emitPing(player, AudioFootprintTracker.NoiseCategory.SPRINT);
+                    }
+                }
 
                 SkillEconomy.syncSkills(player);
             });

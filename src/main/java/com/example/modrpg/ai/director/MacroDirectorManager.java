@@ -120,8 +120,8 @@ public class MacroDirectorManager {
 
             // 2. FASE DE ACECHO EN SOMBRAS
             case BUILD_UP -> {
-                var ping = AudioFootprintTracker.findHeardPing(player.position(), 24.0);
-                if (ping != null && (currentTick - ping.tickCreated() <= 60)) {
+                var ping = AudioFootprintTracker.findHeardPingForPlayer(uuid, player.position(), 24.0);
+                if (ping != null && !ping.isExpired(currentTick)) {
                     pacing.setWhisper(new DirectorWhisper(
                             uuid, ping.position(), DirectorWhisper.WhisperType.INVESTIGATE_NOISE, currentTick
                     ));

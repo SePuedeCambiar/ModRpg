@@ -1,7 +1,6 @@
 package com.example.modrpg.client;
 
-import com.example.modrpg.ai.EnemyRpgManager;
-import com.example.modrpg.ai.TacticalCasterGoal;
+import com.example.modrpg.networking.PacketSyncEntityState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.LivingEntity;
@@ -10,28 +9,63 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 public class ChampionOverlay {
+
+    private static final Map<Integer, PacketSyncEntityState> SYNCED_STATES = new ConcurrentHashMap<>();
+    private static Object lastLevel = null;
 
     private static LivingEntity currentTarget = null;
     private static int displayTimer = 0;
 
+    public static void updateEntityState(PacketSyncEntityState state) {
+        if (state == null) return;
+        if (!state.isNemesis && !state.isChampion && !state.isCaster) {
+            SYNCED_STATES.remove(state.entityId);
+            return;
+        }
+        if (SYNCED_STATES.size() > 250) {
+            SYNCED_STATES.clear();
+        }
+        SYNCED_STATES.put(state.entityId, state);
+    }
+
+    public static void clearCache() {
+        SYNCED_STATES.clear();
+        currentTarget = null;
+        displayTimer = 0;
+    }
+
     public static final IGuiOverlay HUD_CHAMPION = (gui, guiGraphics, partialTick, screenWidth, screenHeight) -> {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.player.isSpectator()) return;
+        if (mc.player == null || mc.level == null || mc.player.isSpectator()) {
+            clearCache();
+            return;
+        }
+
+        if (mc.level != lastLevel) {
+            SYNCED_STATES.clear();
+            currentTarget = null;
+            displayTimer = 0;
+            lastLevel = mc.level;
+        }
 
         // 1. Detección del objetivo enfocado en la mira
         HitResult hit = mc.hitResult;
         LivingEntity candidate = (hit instanceof EntityHitResult eHit && eHit.getEntity() instanceof LivingEntity living) ? living : null;
 
-        if (candidate instanceof Monster monster && monster.isAlive() &&
-                (monster.getTags().contains("modrpg_nemesis_captain") ||
-                        monster.getTags().contains("modrpg_champion") ||
-                        monster.getTags().contains(EnemyRpgManager.TAG_CASTER))) {
-            currentTarget = monster;
-            displayTimer = 60; // 3 segundos en pantalla
+        if (candidate instanceof Monster monster && monster.isAlive()) {
+            PacketSyncEntityState candidateState = SYNCED_STATES.get(monster.getId());
+            if (candidateState != null && (candidateState.isNemesis || candidateState.isChampion || candidateState.isCaster)) {
+                currentTarget = monster;
+                displayTimer = 60; // 3 segundos en pantalla
+            }
         } else if (displayTimer > 0) {
             displayTimer--;
             if (currentTarget != null && !currentTarget.isAlive()) {
+                SYNCED_STATES.remove(currentTarget.getId());
                 currentTarget = null;
                 displayTimer = 0;
             }
@@ -40,6 +74,9 @@ public class ChampionOverlay {
         }
 
         if (currentTarget == null) return;
+
+        PacketSyncEntityState state = SYNCED_STATES.get(currentTarget.getId());
+        if (state == null) return;
 
         // 2. Coordenadas y Dimensiones del Marco
         int barWidth = 170;
@@ -52,20 +89,20 @@ public class ChampionOverlay {
         float percentage = Math.min(1.0f, Math.max(0.0f, hp / maxHp));
         int filledWidth = (int) (barWidth * percentage);
 
-        boolean isNemesis = currentTarget.getTags().contains("modrpg_nemesis_captain");
-        boolean isStaggered = currentTarget.getTags().contains(TacticalCasterGoal.TAG_STAGGERED);
-        boolean isChampion = currentTarget.getTags().contains("modrpg_champion");
+        boolean isNemesis = state.isNemesis;
+        boolean isStaggered = state.isStaggered;
+        boolean isChampion = state.isChampion;
 
         // Color de marco: Carmesí Sangriento si es Némesis, Dorado si es Campeón, Púrpura si es Caster
         int borderColor;
         if (isStaggered) {
             borderColor = (mc.player.tickCount % 6 < 3) ? 0xFFFFFFFF : 0xFFFFAA00;
         } else if (isNemesis) {
-            borderColor = 0xFFFF2222; // Borde rojo carmesí brillante para Némesis
+            borderColor = 0xFFFF2222;
         } else if (isChampion) {
-            borderColor = 0xFFDAA520; // Dorado élite
+            borderColor = 0xFFDAA520;
         } else {
-            borderColor = 0xFF8844AA; // Púrpura caster
+            borderColor = 0xFF8844AA;
         }
 
         // Fondo y Relleno de la barra
@@ -88,9 +125,8 @@ public class ChampionOverlay {
         // 5. Insignia de Contramedida Táctica o Estado
         if (isStaggered) {
             guiGraphics.drawCenteredString(mc.font, "§e§l⚡ ¡POSTURA ROTA! (+30% Daño) ⚡", screenWidth / 2, y + 11, 0xFFFFFF);
-        } else if (isNemesis && currentTarget.getPersistentData().contains("modrpg_nemesis_trait")) {
-            String trait = currentTarget.getPersistentData().getString("modrpg_nemesis_trait");
-            String badge = switch (trait) {
+        } else if (isNemesis && !state.nemesisTrait.isEmpty()) {
+            String badge = switch (state.nemesisTrait) {
                 case "ANTI_AIR_GRAVITY" -> "§c[⚔ Contra: Acróbata Aéreo]";
                 case "SHIELD_BREAKER" -> "§c[⚔ Contra: Portador de Escudo]";
                 case "MANA_DRAINER" -> "§c[⚔ Contra: Hechicero Elemental]";

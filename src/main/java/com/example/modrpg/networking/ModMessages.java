@@ -10,7 +10,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 public class ModMessages {
 
     private static SimpleChannel INSTANCE;
-    private static final String PROTOCOL_VERSION = "8";
+    private static final String PROTOCOL_VERSION = "9";
     public static final ResourceLocation NETWORK_ID = new ResourceLocation(ModRpg.MODID, "main");
 
     public static void register() {
@@ -30,6 +30,7 @@ public class ModMessages {
         INSTANCE.registerMessage(6, PacketSelectSkill.class, PacketSelectSkill::encode, PacketSelectSkill::decode, PacketSelectSkill::handle);
         INSTANCE.registerMessage(7, PacketTogglePassive.class, PacketTogglePassive::encode, PacketTogglePassive::decode, PacketTogglePassive::handle);
         INSTANCE.registerMessage(8, PacketSaveCraftedSpell.class, PacketSaveCraftedSpell::encode, PacketSaveCraftedSpell::decode, PacketSaveCraftedSpell::handle);
+        INSTANCE.registerMessage(9, PacketSyncEntityState.class, PacketSyncEntityState::encode, PacketSyncEntityState::decode, PacketSyncEntityState::handle);
     }
 
     public static <MSG> void sendToServer(MSG message) {
