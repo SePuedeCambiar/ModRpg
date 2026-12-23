@@ -228,11 +228,28 @@ public class CraftedSpell {
     }
 
     public static CraftedSpell fromNBT(CompoundTag tag) {
+        if (tag == null) {
+            return new CraftedSpell("Hechizo Arcano", SpellElement.FIRE, SpellShape.PROJECTILE, SpellTiming.BALANCED, 1);
+        }
+
         String name = tag.getString("Name");
-        SpellElement el = SpellElement.valueOf(tag.getString("Element"));
-        SpellShape sh = SpellShape.valueOf(tag.getString("Shape"));
-        SpellTiming tm = SpellTiming.valueOf(tag.getString("Timing"));
-        int pwr = tag.getInt("Power");
+        if (name == null || name.isBlank()) {
+            name = "Hechizo Arcano";
+        }
+
+        SpellElement el = parseEnum(tag.getString("Element"), SpellElement.class, SpellElement.FIRE);
+        SpellShape sh = parseEnum(tag.getString("Shape"), SpellShape.class, SpellShape.PROJECTILE);
+        SpellTiming tm = parseEnum(tag.getString("Timing"), SpellTiming.class, SpellTiming.BALANCED);
+        int pwr = Math.max(1, tag.getInt("Power"));
         return new CraftedSpell(name, el, sh, tm, pwr);
+    }
+
+    private static <E extends Enum<E>> E parseEnum(String value, Class<E> enumClass, E fallback) {
+        if (value == null || value.isBlank()) return fallback;
+        try {
+            return Enum.valueOf(enumClass, value);
+        } catch (IllegalArgumentException e) {
+            return fallback;
+        }
     }
 }

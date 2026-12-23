@@ -180,8 +180,13 @@ public class EnemyRpgManager {
         }
         SquadCoordinator.Squad squad = SquadCoordinator.getSquadFor(mob);
 
-        // Ascenso a Campeón / Líder (solo en nuevos y si el escuadrón no tiene líder)
-        if (!mob.getTags().contains("modrpg_champion") && squad != null && squad.leaderUUID == null && !mob.level().isClientSide()) {
+        // Ascenso a Campeón / Líder (solo en nuevos) o restauración de líder tras recarga de chunk
+        boolean isLeaderTag = mob.getTags().contains("modrpg_champion") || mob.getTags().contains("modrpg_nemesis_captain");
+        if (isLeaderTag) {
+            if (squad != null && squad.leaderUUID == null) {
+                squad.leaderUUID = mob.getUUID();
+            }
+        } else if (squad != null && squad.leaderUUID == null && !mob.level().isClientSide()) {
             ServerLevel level = (ServerLevel) mob.level();
             float power = calculatePowerRating(level, mob);
             float championChance = Math.min(0.20f, 0.08f + (power * 0.003f));

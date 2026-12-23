@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
-
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 import java.util.List;
 
 public class WideSweepSkill extends SkillNode {
@@ -37,7 +37,7 @@ public class WideSweepSkill extends SkillNode {
         AABB sweepBox = player.getBoundingBox().inflate(4.0, 1.0, 4.0);
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class, sweepBox,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player)
+                e -> e != player && e.isAlive() && !MinionHelper.areAllies(player, e)
         );
 
         float baseDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.25f;

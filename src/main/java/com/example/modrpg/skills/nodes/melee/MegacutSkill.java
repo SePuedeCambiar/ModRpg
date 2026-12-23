@@ -14,7 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 import java.util.List;
 
 public class MegacutSkill extends SkillNode {
@@ -53,7 +53,7 @@ public class MegacutSkill extends SkillNode {
         List<LivingEntity> potentialTargets = level.getEntitiesOfClass(
                 LivingEntity.class,
                 sweepBox,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player)
+                e -> e != player && e.isAlive() && !MinionHelper.areAllies(player, e)
         );
 
         int hitCount = 0;

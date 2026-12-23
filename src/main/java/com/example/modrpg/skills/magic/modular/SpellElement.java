@@ -133,7 +133,8 @@ public enum SpellElement {
             case LIGHTNING -> {
                 var nearby = victim.level().getEntitiesOfClass(
                         LivingEntity.class, victim.getBoundingBox().inflate(4.0),
-                        e -> e != caster && e != victim && e.isAlive() && (caster == null || !e.isAlliedTo(caster))
+                        e -> e != victim && e.isAlive()
+                                && (caster == null || CraftedSpell.canHarmTarget(caster, e))
                 );
                 if (!nearby.isEmpty()) {
                     LivingEntity secondary = nearby.get(0);

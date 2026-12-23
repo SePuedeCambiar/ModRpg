@@ -51,7 +51,7 @@ public class FireballSkill extends SkillNode {
             List<LivingEntity> enemies = level.getEntitiesOfClass(
                     LivingEntity.class,
                     box,
-                    e -> e != player && e.isAlive() && !e.isAlliedTo(player) && !hit.contains(e)
+                    e -> e != player && e.isAlive() && !MinionHelper.areAllies(player, e) && !hit.contains(e)
             );
 
             for (LivingEntity e : enemies) {

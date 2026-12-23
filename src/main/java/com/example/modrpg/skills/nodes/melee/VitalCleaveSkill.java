@@ -16,7 +16,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 import java.util.List;
 
 public class VitalCleaveSkill extends SkillNode {
@@ -49,7 +49,7 @@ public class VitalCleaveSkill extends SkillNode {
         List<LivingEntity> candidates = level.getEntitiesOfClass(
                 LivingEntity.class,
                 scanBox,
-                e -> e != player && e.isAlive() && !e.isSpectator() && !e.isAlliedTo(player)
+                e -> e != player && e.isAlive() && !e.isSpectator() && !MinionHelper.areAllies(player, e)
         );
 
         LivingEntity bestTarget = null;

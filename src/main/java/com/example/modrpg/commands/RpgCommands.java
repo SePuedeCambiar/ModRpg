@@ -208,20 +208,27 @@ public class RpgCommands {
                                                         NemesisCaptain.Status.STALKING, "NONE"
                                                 );
 
-                                                NemesisSavedData.get(level).addOrUpdateCaptain(captainData);
-
                                                 captainMob.addTag(NemesisHordeManager.TAG_NEMESIS_SQUAD);
+                                                level.addFreshEntity(captainMob);
+                                                EnemyRpgManager.tryInitializeMob(captainMob);
+
                                                 captainMob.addTag("modrpg_nemesis_captain");
                                                 captainMob.getPersistentData().putUUID("modrpg_nemesis_uuid", captainData.getCaptainUUID());
                                                 captainMob.getPersistentData().putString("modrpg_nemesis_trait", traitName);
                                                 captainMob.setCustomName(Component.literal("§4§l" + captainData.getName() + " §6§l" + captainData.getTitle()));
+                                                captainMob.setCustomNameVisible(true);
                                                 captainMob.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.DIAMOND_HELMET));
+                                                captainMob.setDropChance(EquipmentSlot.HEAD, 0.05f);
+                                                captainMob.setPersistenceRequired();
                                                 captainMob.goalSelector.addGoal(0, new com.example.modrpg.ai.nemesis.goals.NemesisEscapeGoal(captainMob));
 
-                                                EnemyRpgManager.tryInitializeMob(captainMob);
-                                                level.addFreshEntity(captainMob);
+                                                SquadCoordinator.Squad squad = SquadCoordinator.getSquadFor(captainMob);
+                                                if (squad != null) {
+                                                    squad.leaderUUID = captainMob.getUUID();
+                                                }
 
                                                 player.sendSystemMessage(Component.literal("§a[DEBUG] Capitán Némesis generado con rasgo: §e" + traitName));
+
                                             }
                                             return 1;
                                         })

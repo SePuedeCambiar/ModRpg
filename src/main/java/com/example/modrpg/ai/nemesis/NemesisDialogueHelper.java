@@ -121,4 +121,9 @@ public class NemesisDialogueHelper {
             clearNemesisMemory(mob.getUUID());
         }
     }
+
+    public static void clearAll() {
+        LAST_INTRO_TICK.clear();
+    }
+
 }

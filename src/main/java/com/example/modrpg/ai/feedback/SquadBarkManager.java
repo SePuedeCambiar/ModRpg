@@ -198,4 +198,9 @@ public class SquadBarkManager {
             COOLDOWNS.remove(mobId);
         }
     }
+
+    public static void clearAll() {
+        COOLDOWNS.clear();
+    }
+
 }

@@ -16,6 +16,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 
 import java.util.List;
 
@@ -79,6 +80,7 @@ public class HomingArrowSkill extends SkillNode {
         // Ángulo parabólico elevado (+0.45 Y) para simular el descenso del tiro homing
         homingArrow.shoot(trajectory.x, trajectory.y + 0.45, trajectory.z, 2.6f, 0.0f);
         homingArrow.setBaseDamage(homingArrow.getBaseDamage() * 1.8);
+        homingArrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         level.addFreshEntity(homingArrow);
 
         // 5. Efectos sensoriales de disparo supersónico

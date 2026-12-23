@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.projectile.AbstractArrow;
 
 public class RapidFireSkill extends SkillNode {
 
@@ -38,6 +39,7 @@ public class RapidFireSkill extends SkillNode {
             Vec3 spread = look.add((Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15, (Math.random() - 0.5) * 0.15);
             arrow.shoot(spread.x, spread.y, spread.z, 2.8f, 1.0f);
             arrow.setBaseDamage(arrow.getBaseDamage() * 1.2);
+            arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
             level.addFreshEntity(arrow);
         }
 

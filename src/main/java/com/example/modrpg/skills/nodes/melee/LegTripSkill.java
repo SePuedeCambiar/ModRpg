@@ -15,6 +15,7 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 
 import java.util.List;
 
@@ -39,7 +40,7 @@ public class LegTripSkill extends SkillNode {
         AABB box = player.getBoundingBox().inflate(3.5, 1.0, 3.5);
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class, box,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player)
+                e -> e != player && e.isAlive() && !MinionHelper.areAllies(player, e)
         );
 
         float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);

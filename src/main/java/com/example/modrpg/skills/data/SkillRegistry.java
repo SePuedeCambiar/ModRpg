@@ -167,46 +167,56 @@ public class SkillRegistry {
 
         register(new UnarmedStyleSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 4))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
                 .setVisuals(-50, -60, new ItemStack(Items.LEATHER), NODE_DOUBLE_ATTACK));
 
         register(new WeaponMasterySkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 8))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
                 .setVisuals(50, -60, new ItemStack(Items.GOLDEN_SWORD), NODE_DOUBLE_ATTACK));
 
         register(new LegTripSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 6))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_UNARMED_STYLE, "Estilo de Lucha (Desarmado)"))
                 .setVisuals(-50, -100, new ItemStack(Items.IRON_BOOTS), NODE_UNARMED_STYLE));
 
         register(new WideSweepSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 12))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_WEAPON_MASTERY, "Dominio de las Armas"))
                 .setVisuals(50, -100, new ItemStack(Items.IRON_AXE), NODE_WEAPON_MASTERY));
 
         register(new EtherDualSwordSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 5))
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 6))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
                 .setVisuals(-70, -130, new ItemStack(Items.AMETHYST_SHARD), NODE_DOUBLE_ATTACK));
 
         register(new BerserkerStanceSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 8))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
                 .setVisuals(-80, -90, new ItemStack(Items.BLAZE_POWDER), NODE_DOUBLE_ATTACK));
 
         register(new HeavyTornadoSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 10))
                 .addRequirement(SkillRequirement.practice(COUNTER_MELEE_KILLS, 20, "bajas CaC"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
                 .setVisuals(0, -130, new ItemStack(Items.DIAMOND_SWORD), NODE_DOUBLE_ATTACK));
 
         register(new VitalCleaveSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 15))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_HEAVY_TORNADO, "Torbellino Ultrapesado"))
                 .setVisuals(50, -160, new ItemStack(Items.DIAMOND_AXE), NODE_HEAVY_TORNADO));
 
         register(new MegacutSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 50))
                 .addRequirement(SkillRequirement.practice(COUNTER_MELEE_KILLS, 100, "bajas CaC"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_HEAVY_TORNADO, "Torbellino Ultrapesado"))
                 .setVisuals(0, -200, new ItemStack(Items.NETHERITE_SWORD), NODE_HEAVY_TORNADO));
 
         register(new UltracutSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 100))
                 .addRequirement(SkillRequirement.practice(COUNTER_MELEE_KILLS, 250, "bajas CaC"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_MEGACUT, "Semidefinitiva: Megacorte"))
                 .setVisuals(0, -280, new ItemStack(Items.NETHER_STAR), NODE_MEGACUT));
 
         // 3. RAMA ARQUERÍA
@@ -216,40 +226,50 @@ public class SkillRegistry {
 
         register(new RapidFireSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 12))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_TAILWIND, "Viento a Favor"))
                 .setVisuals(130, -15, new ItemStack(Items.DISPENSER), NODE_TAILWIND));
 
         register(new HomingArrowSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 16))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_TAILWIND, "Viento a Favor"))
                 .setVisuals(130, 25, new ItemStack(Items.COMPASS), NODE_TAILWIND));
 
         register(new CrossbowArtillerySkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 20))
                 .addRequirement(SkillRequirement.practice(COUNTER_RANGED_KILLS, 30, "bajas proyectil"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_TAILWIND, "Viento a Favor"))
                 .setVisuals(180, -40, new ItemStack(Items.CROSSBOW), NODE_TAILWIND));
 
         register(new HypersonicArrowSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 50))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_TAILWIND, "Viento a Favor"))
                 .setVisuals(190, 40, new ItemStack(Items.SPECTRAL_ARROW), NODE_TAILWIND));
 
         // 4. SINERGIAS HÍBRIDAS
         register(new HybridHunterSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 25))
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 25))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DOUBLE_ATTACK, "Doble Ataque"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_TAILWIND, "Viento a Favor"))
                 .setVisuals(80, -90, new ItemStack(Items.ENDER_EYE), NODE_DOUBLE_ATTACK, NODE_TAILWIND));
 
         register(new ArrowPropulsionSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 35))
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 30))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_HYBRID_HUNTER, "Cazador Híbrido"))
                 .setVisuals(140, -110, new ItemStack(Items.FEATHER), NODE_HYBRID_HUNTER));
 
         register(new SwordQuiverSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 70))
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 50))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_HYBRID_HUNTER, "Cazador Híbrido"))
                 .setVisuals(100, -190, new ItemStack(Items.ARROW), NODE_HYBRID_HUNTER));
 
         register(new CombinedUltimateSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MELEE, 100))
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_RANGED, 70))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_ULTRACUT, "Definitiva CaC: Ultracorte Final"))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_SWORD_QUIVER, "Carcaj de Espadas"))
                 .setVisuals(90, -280, new ItemStack(Items.DRAGON_BREATH), NODE_ULTRACUT, NODE_SWORD_QUIVER));
 
         // 5. RAMA MAGIA Y ELEMENTOS
@@ -259,55 +279,67 @@ public class SkillRegistry {
 
         register(new HealingAuraSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 6))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-160, -50, new ItemStack(Items.GLISTERING_MELON_SLICE), NODE_FIREBALL));
 
         register(new NecroticDrainSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 15))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-160, 50, new ItemStack(Items.WITHER_SKELETON_SKULL), NODE_FIREBALL));
 
         register(new EarthTuneSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 8))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-120, -100, new ItemStack(Items.COARSE_DIRT), NODE_FIREBALL));
 
         register(new CounterAttackSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 12))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-200, 0, new ItemStack(Items.SHIELD), NODE_FIREBALL));
 
         register(new LightningChainSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 20))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-120, 100, new ItemStack(Items.LIGHTNING_ROD), NODE_FIREBALL));
 
         register(new SummonZombiesSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 10))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-240, -80, new ItemStack(Items.ZOMBIE_HEAD), NODE_FIREBALL));
 
         register(new SummonSkeletonsSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 15))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_SUMMON_ZOMBIES, "Necromancia: Horda de Infantes"))
                 .setVisuals(-300, -80, new ItemStack(Items.SKELETON_SKULL), NODE_SUMMON_ZOMBIES));
 
         register(new BeeSwarmSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 12))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_FIREBALL, "Piroclasto Elemental"))
                 .setVisuals(-240, 80, new ItemStack(Items.HONEYCOMB), NODE_FIREBALL));
 
         register(new SummonWolvesSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 16))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_BEE_SWARM, "Invocación: Enjambre Hostil"))
                 .setVisuals(-300, 80, new ItemStack(Items.BONE), NODE_BEE_SWARM));
 
-        // Ranuras modulares
+        // Ranuras modulares (Ranura 1 abierta con Nvl 5 XP para evitar el softlock 0 -> 1)
         register(new CustomSpellSkillNode(NODE_CUSTOM_SPELL_1, 0)
-                .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 1))
+                .addRequirement(SkillRequirement.minPlayerXpLevel(5))
                 .setVisuals(-40, -180, new ItemStack(Items.WRITABLE_BOOK)));
 
         register(new CustomSpellSkillNode(NODE_CUSTOM_SPELL_2, 1)
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 10))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_CUSTOM_SPELL_1, "Ranura Mágica 1"))
                 .setVisuals(-20, -220, new ItemStack(Items.WRITABLE_BOOK), NODE_CUSTOM_SPELL_1));
 
         register(new CustomSpellSkillNode(NODE_CUSTOM_SPELL_3, 2)
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 25))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_CUSTOM_SPELL_2, "Ranura Mágica 2"))
                 .setVisuals(0, -260, new ItemStack(Items.WRITABLE_BOOK), NODE_CUSTOM_SPELL_2));
 
         register(new CustomSpellSkillNode(NODE_CUSTOM_SPELL_4, 3)
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MAGIC, 50))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_CUSTOM_SPELL_3, "Ranura Mágica 3"))
                 .setVisuals(20, -300, new ItemStack(Items.WRITABLE_BOOK), NODE_CUSTOM_SPELL_3));
 
         // 6. RAMA MOVILIDAD
@@ -317,22 +349,27 @@ public class SkillRegistry {
 
         register(new DashSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MOBILITY, 10))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_LIGHT_STEP, "Paso Ligero (+0.5 Altura de Paso)"))
                 .setVisuals(-60, 140, new ItemStack(Items.SUGAR), NODE_LIGHT_STEP));
 
         register(new AirJumpSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MOBILITY, 20))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_LIGHT_STEP, "Paso Ligero (+0.5 Altura de Paso)"))
                 .setVisuals(60, 140, new ItemStack(Items.PHANTOM_MEMBRANE), NODE_LIGHT_STEP));
 
         register(new FlurryOfStrikesSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MOBILITY, 10))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_DASH, "Embestida Evasiva (Dash)"))
                 .setVisuals(-120, 140, new ItemStack(Items.FEATHER), NODE_DASH));
 
         register(new ImpactJumpSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MOBILITY, 15))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_AIR_JUMP, "Salto de Viento"))
                 .setVisuals(120, 140, new ItemStack(Items.ANVIL), NODE_AIR_JUMP));
 
         register(new StepBoostMobility20Skill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_MOBILITY, 20))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_LIGHT_STEP, "Paso Ligero (+0.5 Altura de Paso)"))
                 .setVisuals(0, 200, new ItemStack(Items.DIAMOND_BOOTS), NODE_LIGHT_STEP));
 
         // 7. RAMA DEFENSA
@@ -342,14 +379,18 @@ public class SkillRegistry {
 
         register(new PushAndWearSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_DEFENSE, 8))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_STONE_SKIN, "Piel de Piedra"))
                 .setVisuals(140, 80, new ItemStack(Items.IRON_SWORD), NODE_STONE_SKIN));
 
         register(new IronStrengthSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_DEFENSE, 14))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_STONE_SKIN, "Piel de Piedra"))
                 .setVisuals(140, 130, new ItemStack(Items.GOLDEN_APPLE), NODE_STONE_SKIN));
 
         register(new IronFortressSkill()
                 .addRequirement(SkillRequirement.branchLevel(BRANCH_DEFENSE, 20))
+                .addRequirement(SkillRequirement.prerequisiteNode(NODE_IRON_STRENGTH, "Fuerza de Hierro"))
                 .setVisuals(180, 150, new ItemStack(Items.IRON_CHESTPLATE), NODE_IRON_STRENGTH));
+
     }
 }

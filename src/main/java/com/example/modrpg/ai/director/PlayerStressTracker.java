@@ -168,6 +168,9 @@ public class PlayerStressTracker {
 
         data.modify(deltaThisSecond);
     }
+    public static void clearAll() {
+        PLAYER_STRESS_MAP.clear();
+    }
 
     public static void clearPlayer(UUID playerUUID) {
         PLAYER_STRESS_MAP.remove(playerUUID);
