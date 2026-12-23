@@ -45,31 +45,18 @@ public class SkillEconomy {
                 return;
             }
 
-            // =========================================================================
-            // 2. VOTOS DE ESPECIALIZACIÓN Y LÍMITES (Sprint 4)
-            // =========================================================================
+            // 2. Comprobar elegibilidad de especialización (SIN sellar el voto todavía)
+            boolean willSealPrimary = false;
+            boolean willSealSecondary = false;
+
             if (currentLevel >= PlayerSkills.CAP_BASE) { // Intento de subir a 21+
                 ResourceLocation primary = skills.getPrimaryBranch();
                 ResourceLocation secondary = skills.getSecondaryBranch();
 
                 if (primary == null) {
-                    skills.setPrimaryBranch(branchId);
-                    player.sendSystemMessage(Component.literal(
-                            "§6§l★ ¡VOTO DE MAESTRÍA SELLADO! ★\n" +
-                                    "§eHas elegido §f§l" + branch.displayName().getString() + "§e como tu §6Rama Principal§e.\n" +
-                                    "§7(Puede alcanzar Nivel 100 y desbloquear la Habilidad Definitiva)"
-                    ));
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.2f, 1.0f);
+                    willSealPrimary = true;
                 } else if (!primary.equals(branchId) && secondary == null) {
-                    skills.setSecondaryBranch(branchId);
-                    player.sendSystemMessage(Component.literal(
-                            "§e§l☯ ¡VOTO SECUNDARIO SELLADO! ☯\n" +
-                                    "§eHas elegido §f§l" + branch.displayName().getString() + "§e como tu §bRama Secundaria§e.\n" +
-                                    "§7(Puede alcanzar Nivel 50 para sinergias híbridas)"
-                    ));
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
-                            SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.4f);
+                    willSealSecondary = true;
                 } else if (!Objects.equals(primary, branchId) && !Objects.equals(secondary, branchId)) {
                     player.sendSystemMessage(Component.literal(
                             "§c🔒 [RPG] Esta rama está limitada a Nivel " + PlayerSkills.CAP_BASE + ".\n" +
@@ -95,9 +82,7 @@ public class SkillEconomy {
 
             int nextLevel = currentLevel + 1;
 
-            // =========================================================================
             // 4. PRUEBAS DE ASCENSIÓN (HITOS EN NIVELES 25, 50, 75)
-            // =========================================================================
             String trialFailure = checkAscensionTrial(player, skills, nextLevel);
             if (trialFailure != null) {
                 player.sendSystemMessage(Component.literal(trialFailure));
@@ -129,7 +114,27 @@ public class SkillEconomy {
                 return;
             }
 
-            // 7. Transacción legítima
+            // 7. Transacción legítima (ahora SÍ se sella el voto si corresponde)
+            if (willSealPrimary) {
+                skills.setPrimaryBranch(branchId);
+                player.sendSystemMessage(Component.literal(
+                        "§6§l★ ¡VOTO DE MAESTRÍA SELLADO! ★\n" +
+                                "§eHas elegido §f§l" + branch.displayName().getString() + "§e como tu §6Rama Principal§e.\n" +
+                                "§7(Puede alcanzar Nivel 100 y desbloquear la Habilidad Definitiva)"
+                ));
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.2f, 1.0f);
+            } else if (willSealSecondary) {
+                skills.setSecondaryBranch(branchId);
+                player.sendSystemMessage(Component.literal(
+                        "§e§l☯ ¡VOTO SECUNDARIO SELLADO! ☯\n" +
+                                "§eHas elegido §f§l" + branch.displayName().getString() + "§e como tu §bRama Secundaria§e.\n" +
+                                "§7(Puede alcanzar Nivel 50 para sinergias híbridas)"
+                ));
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(),
+                        SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0f, 1.4f);
+            }
+
             player.giveExperienceLevels(-xpCost);
             skills.addBranchLevel(branchId, 1);
             SkillAttributes.applyModifiers(player);

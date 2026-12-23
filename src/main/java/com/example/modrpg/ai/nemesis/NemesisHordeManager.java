@@ -38,18 +38,24 @@ import java.util.concurrent.ConcurrentHashMap;
  * - SPRINT 2 FIX (D1 & D3): Persistencia de raid en NBT, persistencia de capitán y muertes ambientales.
  * - SPRINT 4: Generación volumétrica 3D adaptada a Cuevas y Nether.
  */
+
+
+
 public class NemesisHordeManager {
 
     public static final String TAG_NEMESIS_SQUAD = "modrpg_nemesis_squad";
     // D1 FIX: Clave NBT persistente para el cooldown de incursión
     public static final String TAG_LAST_RAID_GAMETIME = "modrpg_last_raid_gametime";
-
+    public static final long INITIAL_GRACE_TICKS = 24000L; // 1 día completo de gracia inicial
     private static final Map<UUID, Long> LAST_RAID_TICK = new ConcurrentHashMap<>();
 
     public static void clearPlayer(UUID playerUUID) {
         if (playerUUID != null) {
             LAST_RAID_TICK.remove(playerUUID);
         }
+    }
+    public static void clearAll() {
+        LAST_RAID_TICK.clear();
     }
 
     public static boolean isNemesisRaidActiveNear(ServerPlayer player) {
@@ -69,6 +75,10 @@ public class NemesisHordeManager {
         if (isNemesisRaidActiveNear(player)) return;
 
         long currentTick = level.getGameTime();
+        if (currentTick < INITIAL_GRACE_TICKS) {
+            return;
+        }
+
         // D1 FIX: Leer el tick persistido en NBT, cerrando el exploit de reconexión
         long lastRaid = player.getPersistentData().getLong(TAG_LAST_RAID_GAMETIME);
 

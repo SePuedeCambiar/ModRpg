@@ -12,7 +12,8 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
-
+import com.example.modrpg.skills.nodes.hybrid.CombinedUltimateSkill;
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 import java.util.List;
 
 public class UltracutSkill extends SkillNode {
@@ -63,7 +64,7 @@ public class UltracutSkill extends SkillNode {
         ServerLevel level = (ServerLevel) player.level();
 
         try {
-            player.addTag(ULTRACUT_HIT_TAG); // Bandera para habilidades en sinergia
+            player.addTag(ULTRACUT_HIT_TAG); // Bandera para evitar que DoubleAttack duplique el Ultracorte
 
             level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, mainTarget.getX(), mainTarget.getY() + 1.0, mainTarget.getZ(), 1, 0, 0, 0, 0);
             level.sendParticles(ParticleTypes.FLASH, mainTarget.getX(), mainTarget.getY() + 1.0, mainTarget.getZ(), 3, 0.5, 0.5, 0.5, 0);
@@ -76,12 +77,17 @@ public class UltracutSkill extends SkillNode {
             List<LivingEntity> nearby = level.getEntitiesOfClass(
                     LivingEntity.class,
                     box,
-                    e -> e != player && e != mainTarget && e.isAlive() && !e.isAlliedTo(player)
+                    e -> e != player && e != mainTarget && e.isAlive() && !MinionHelper.areAllies(player, e)
             );
 
             for (LivingEntity splashTarget : nearby) {
                 splashTarget.hurt(player.damageSources().playerAttack(player), damageFinal * 0.5f);
                 splashTarget.knockback(1.5, -(splashTarget.getX() - mainTarget.getX()), -(splashTarget.getZ() - mainTarget.getZ()));
+            }
+
+            // Sinergia determinista: no depende del orden del HashSet ni de si hubo enemigos alrededor
+            if (skills.isNodeUnlocked(SkillRegistry.NODE_COMBINED_ULTIMATE)) {
+                CombinedUltimateSkill.triggerRain(player, mainTarget, damageFinal);
             }
 
             player.displayClientMessage(

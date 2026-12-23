@@ -40,28 +40,30 @@ public class PacketEquipSkill {
                 SkillNode node = SkillRegistry.get(msg.skillId);
                 if (node == null || !skills.isNodeUnlocked(node.getId())) return;
 
-                // Solo se equipan activas o definitivas
-                if (node.getType() != SkillNode.NodeType.ACTIVE_ABILITY && node.getType() != SkillNode.NodeType.ULTIMATE) {
-                    player.displayClientMessage(Component.literal("§c[RPG] Las habilidades pasivas siempre están activas y no ocupan ranura."), true);
-                    return;
-                }
-
+                // Permitir siempre desequipar si ya ocupa una ranura (limpia saves antiguos)
                 if (skills.isSkillEquipped(node.getId())) {
-                    // Desequipar
                     int index = skills.getEquippedSkills().indexOf(node.getId());
                     skills.unequipSkill(index);
                     player.displayClientMessage(Component.literal("§e[RPG] Desequipada de la rueda: §f" + node.getDisplayName().getString()), true);
                     player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.UI_BUTTON_CLICK.get(), SoundSource.PLAYERS, 0.8f, 0.8f);
-                } else {
-                    // Equipar
-                    if (skills.getEquippedSkills().size() >= PlayerSkills.MAX_LOADOUT_SLOTS) {
-                        player.displayClientMessage(Component.literal("§c[RPG] Rueda llena (Máx. " + PlayerSkills.MAX_LOADOUT_SLOTS + " ranuras). Desequipa una primero con clic derecho."), true);
-                        return;
-                    }
-                    skills.equipSkill(skills.getEquippedSkills().size(), node.getId());
-                    player.displayClientMessage(Component.literal("§a[RPG] ¡Equipada en la rueda: §f" + node.getDisplayName().getString() + "§a!"), true);
-                    player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.2f);
+                    SkillEconomy.syncSkills(player);
+                    return;
                 }
+
+                // Al equipar, permitir activas, definitivas y posturas conmutables (PASSIVE_TOGGLE)
+                if (!PlayerSkills.isLoadoutCompatible(node)) {
+                    player.displayClientMessage(Component.literal("§c[RPG] Las habilidades pasivas siempre están activas y no ocupan ranura."), true);
+                    return;
+                }
+
+                if (skills.getEquippedSkills().size() >= PlayerSkills.MAX_LOADOUT_SLOTS) {
+                    player.displayClientMessage(Component.literal("§c[RPG] Rueda llena (Máx. " + PlayerSkills.MAX_LOADOUT_SLOTS + " ranuras). Desequipa una primero con clic derecho."), true);
+                    return;
+                }
+
+                skills.equipSkill(skills.getEquippedSkills().size(), node.getId());
+                player.displayClientMessage(Component.literal("§a[RPG] ¡Equipada en la rueda: §f" + node.getDisplayName().getString() + "§a!"), true);
+                player.level().playSound(null, player.getX(), player.getY(), player.getZ(), SoundEvents.ARMOR_EQUIP_GENERIC, SoundSource.PLAYERS, 1.0f, 1.2f);
 
                 SkillEconomy.syncSkills(player);
             });

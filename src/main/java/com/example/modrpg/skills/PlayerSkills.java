@@ -148,11 +148,19 @@ public class PlayerSkills {
     // HABILIDAD ACTIVA SELECCIONADA
     // =========================================================================
     public ResourceLocation getSelectedSkill() {
-        if (selectedSkill != null && (!isNodeUnlocked(selectedSkill) || !isSkillEquipped(selectedSkill))) {
-            selectedSkill = null;
+        if (selectedSkill != null) {
+            SkillNode current = SkillRegistry.get(selectedSkill);
+            if (!isNodeUnlocked(selectedSkill) || !isSkillEquipped(selectedSkill) || !isCastableActive(current)) {
+                selectedSkill = null;
+            }
         }
-        if (selectedSkill == null && !equippedSkills.isEmpty()) {
-            selectedSkill = equippedSkills.get(0);
+        if (selectedSkill == null) {
+            for (ResourceLocation id : equippedSkills) {
+                if (isCastableActive(SkillRegistry.get(id))) {
+                    selectedSkill = id;
+                    break;
+                }
+            }
         }
         return selectedSkill;
     }
@@ -254,9 +262,12 @@ public class PlayerSkills {
 
     public void unlockNode(ResourceLocation nodeId) {
         unlockedNodes.add(nodeId);
-        if (equippedSkills.size() < MAX_LOADOUT_SLOTS && !equippedSkills.contains(nodeId)) {
+        SkillNode node = SkillRegistry.get(nodeId);
+        if (isLoadoutCompatible(node) && equippedSkills.size() < MAX_LOADOUT_SLOTS && !equippedSkills.contains(nodeId)) {
             equippedSkills.add(nodeId);
-            if (selectedSkill == null) selectedSkill = nodeId;
+            if (selectedSkill == null && isCastableActive(node)) {
+                selectedSkill = nodeId;
+            }
         }
     }
 
@@ -282,13 +293,18 @@ public class PlayerSkills {
         if (!isNodeUnlocked(skillId)) return false;
         if (slot < 0 || slot >= MAX_LOADOUT_SLOTS) return false;
 
+        SkillNode node = SkillRegistry.get(skillId);
+        if (node != null && !isLoadoutCompatible(node)) return false;
+
         equippedSkills.remove(skillId);
         if (slot < equippedSkills.size()) {
             equippedSkills.set(slot, skillId);
         } else {
             equippedSkills.add(skillId);
         }
-        if (selectedSkill == null) selectedSkill = skillId;
+        if (selectedSkill == null && isCastableActive(node)) {
+            selectedSkill = skillId;
+        }
         return true;
     }
 
@@ -545,7 +561,12 @@ public class PlayerSkills {
             ListTag loadoutTag = nbt.getList("EquippedSkills", Tag.TAG_STRING);
             for (int i = 0; i < loadoutTag.size(); i++) {
                 ResourceLocation rl = ResourceLocation.tryParse(loadoutTag.getString(i));
-                if (rl != null && !equippedSkills.contains(rl)) equippedSkills.add(rl);
+                if (rl != null && !equippedSkills.contains(rl)) {
+                    SkillNode node = SkillRegistry.get(rl);
+                    if (node == null || isLoadoutCompatible(node)) {
+                        equippedSkills.add(rl);
+                    }
+                }
             }
         }
 
@@ -587,5 +608,17 @@ public class PlayerSkills {
 
         this.ultimateCharged = nbt.getBoolean("UltimateCharged");
         this.dashIFrameTicks = 0;
+    }
+    public static boolean isLoadoutCompatible(SkillNode node) {
+        if (node == null) return false;
+        return node.getType() == SkillNode.NodeType.ACTIVE_ABILITY
+                || node.getType() == SkillNode.NodeType.ULTIMATE
+                || node.getType() == SkillNode.NodeType.PASSIVE_TOGGLE;
+    }
+
+    public static boolean isCastableActive(SkillNode node) {
+        if (node == null) return false;
+        return node.getType() == SkillNode.NodeType.ACTIVE_ABILITY
+                || node.getType() == SkillNode.NodeType.ULTIMATE;
     }
 }

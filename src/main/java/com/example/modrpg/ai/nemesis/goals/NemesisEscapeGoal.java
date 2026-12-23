@@ -22,7 +22,7 @@ import java.util.UUID;
 /**
  * Meta de Supervivencia Némesis:
  * SPRINT 1 FIX: requiresUpdateEveryTick() = true.
- * SPRINT 2 FIX (D4): Cooldown de escape para prevenir bucles infinitos de humo/ceguera.
+ * SPRINT 2 FIX (D4): Cooldown de escape basado en gameTime para prevenir bucles infinitos de humo/ceguera.
  */
 public class NemesisEscapeGoal extends Goal {
 
@@ -33,8 +33,8 @@ public class NemesisEscapeGoal extends Goal {
     private boolean smokeTriggered = false;
     private int escapeTicks = 0;
     private int pathRecalcDelay = 0;
-    // D4 FIX: Cooldown para evitar bucles continuos de bomba de humo en cuevas
-    private int escapeCooldownTicks = 0;
+    // D4 FIX: Cooldown medido con gameTime real (evita que canUse() lo haga durar ~3x más)
+    private long escapeCooldownUntilGameTime = -1L;
 
     public NemesisEscapeGoal(Mob mob) {
         this.mob = mob;
@@ -48,12 +48,11 @@ public class NemesisEscapeGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (escapeCooldownTicks > 0) {
-            escapeCooldownTicks--;
+        if (mob == null || !mob.getTags().contains("modrpg_nemesis_captain") || mob.isPassenger()) {
             return false;
         }
 
-        if (mob == null || !mob.getTags().contains("modrpg_nemesis_captain") || mob.isPassenger()) {
+        if (mob.level().getGameTime() < escapeCooldownUntilGameTime) {
             return false;
         }
 
@@ -94,9 +93,9 @@ public class NemesisEscapeGoal extends Goal {
         this.pathRecalcDelay = 0;
         this.targetPlayer = null;
         this.lastKnownPlayerPos = null;
-        // D4 FIX: Si la huida finaliza sin despawnear (ej. atascado en cueva), aplicar 10s de cooldown
-        this.escapeCooldownTicks = 200;
+        // D4 FIX: Si la huida finaliza sin despawnear (ej. atascado en cueva), aplicar 10s reales de cooldown
         if (this.mob != null) {
+            this.escapeCooldownUntilGameTime = this.mob.level().getGameTime() + 200L;
             this.mob.getNavigation().stop();
         }
     }
@@ -173,6 +172,10 @@ public class NemesisEscapeGoal extends Goal {
             var captain = nemesisData.getCaptain(captainId);
 
             if (captain != null) {
+                String lastScar = mob.getPersistentData().getString("modrpg_last_damage_scar");
+                if (lastScar != null && !lastScar.isBlank() && !"NONE".equals(lastScar)) {
+                    captain.setScar(lastScar);
+                }
                 captain.setStatus(NemesisCaptain.Status.WAITING_REVENGE);
                 captain.addPrestige(25);
                 nemesisData.addOrUpdateCaptain(captain);

@@ -114,16 +114,17 @@ public class SkillTreeScreen extends Screen {
             return;
         }
 
-        // B. Validar Límites de Especialización (Sprint 4)
+        // B. Validar Límites de Especialización
+        String sealLabel = null;
         if (currentLvl >= maxAllowed) {
             ResourceLocation primary = skills.getPrimaryBranch();
             ResourceLocation secondary = skills.getSecondaryBranch();
 
             if (maxAllowed == PlayerSkills.CAP_BASE) { // 20
                 if (primary == null) {
-                    this.upgradeBranchButton.setMessage(Component.literal("§6★ Sellar como Rama Principal (Nvl 21)"));
+                    sealLabel = "§6★ Sellar Principal + Nvl 21";
                 } else if (secondary == null && !primary.equals(selectedBranch)) {
-                    this.upgradeBranchButton.setMessage(Component.literal("§b☯ Sellar como Rama Secundaria (Nvl 21)"));
+                    sealLabel = "§b☯ Sellar Secundaria + Nvl 21";
                 } else {
                     this.upgradeBranchButton.setMessage(Component.literal("§c🔒 Tope Rama Básica (20/20) - Ver /rpg respec"));
                     this.upgradeBranchButton.active = false;
@@ -175,7 +176,8 @@ public class SkillTreeScreen extends Screen {
         } else if (!hasXp) {
             this.upgradeBranchButton.setMessage(Component.literal("§cFalta XP (" + xpCost + " Niveles Req.)"));
         } else {
-            this.upgradeBranchButton.setMessage(Component.literal("§a🔼 Subir a Nvl " + nextLvl + " §e(-" + xpCost + " Niveles XP)"));
+            String baseText = (sealLabel != null) ? sealLabel : "§a🔼 Subir a Nvl " + nextLvl;
+            this.upgradeBranchButton.setMessage(Component.literal(baseText + " §e(-" + xpCost + " XP)"));
         }
     }
 
@@ -213,6 +215,8 @@ public class SkillTreeScreen extends Screen {
         double worldMouseY = (mouseY - (this.height / 2.0)) / zoom - scrollY;
 
         for (SkillNode node : SkillRegistry.getAll()) {
+            if (selectedBranch != null && !node.getBranchId().equals(selectedBranch)) continue;
+
             int nx = node.getPosX() - (NODE_SIZE / 2);
             int ny = node.getPosY() - (NODE_SIZE / 2);
 
@@ -373,7 +377,7 @@ public class SkillTreeScreen extends Screen {
 
             if (isUnlocked) {
                 tooltip.add(Component.literal("§a§l✔ [DESBLOQUEADA]"));
-                if (hoveredNode.getType() == SkillNode.NodeType.ACTIVE_ABILITY || hoveredNode.getType() == SkillNode.NodeType.ULTIMATE) {
+                if (PlayerSkills.isLoadoutCompatible(hoveredNode)) {
                     if (isEquipped) {
                         tooltip.add(Component.literal("§e⭐ [EQUIPADA EN RUEDA RADIAL]"));
                         tooltip.add(Component.literal("§6[Clic Derecho para desequipar]"));

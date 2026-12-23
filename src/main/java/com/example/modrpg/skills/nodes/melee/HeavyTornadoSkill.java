@@ -13,7 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.AABB;
-
+import com.example.modrpg.skills.nodes.magic.MinionHelper;
 import java.util.List;
 
 public class HeavyTornadoSkill extends SkillNode {
@@ -40,13 +40,12 @@ public class HeavyTornadoSkill extends SkillNode {
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class,
                 box,
-                e -> e != player && e.isAlive() && !e.isAlliedTo(player)
+                e -> e != player && e.isAlive() && !MinionHelper.areAllies(player, e)
         );
 
         float baseDamage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        // +50% de daño garantizado por la mejora de la habilidad
-        float totalDamage = (baseDamage * 1.50f) * (1.0f + (skills.getBranchLevel(SkillRegistry.BRANCH_MELEE) * 0.02f));
-
+        // +50% de daño (el escalado de nivel CaC se aplica una sola vez en ModEvents.onLivingHurt)
+        float totalDamage = baseDamage * 1.50f;
         for (LivingEntity target : targets) {
             target.hurt(player.damageSources().playerAttack(player), totalDamage);
             double dx = target.getX() - player.getX();
